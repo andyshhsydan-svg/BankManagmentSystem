@@ -1,0 +1,142 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سامانه بانکی</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="ledger-line"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">＋</span>
+      <span class="brand-name">سپهر بانک</span>
+    </div>
+    <div class="topbar-meta">دسترسی امن به حساب</div>
+  </header>
+
+  <main class="stage">
+
+    <section class="intro">
+      <p class="eyebrow">ورود مشتریان</p>
+      <h1>حساب شما،<br>دقیق و شفاف.</h1>
+      <p class="lede">با ایمیل و رمز عبور وارد شوید، یا در کمتر از یک دقیقه یک حساب جدید باز کنید.</p>
+    </section>
+
+    <section class="panel-wrap">
+
+      <div class="tabs" role="tablist">
+        <button class="tab is-active" data-tab="login" role="tab" aria-selected="true">ورود</button>
+        <button class="tab" data-tab="signup" role="tab" aria-selected="false">افتتاح حساب</button>
+      </div>
+
+      <!-- ===== LOGIN ===== -->
+      <form id="loginForm" class="panel is-active" data-panel="login" novalidate>
+        <div class="field">
+          <label for="loginEmail">ایمیل</label>
+          <input type="email" id="loginEmail" name="email" placeholder="name@example.com" required>
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">رمز عبور</label>
+          <input type="password" id="loginPassword" name="password" placeholder="••••••••••••" required>
+        </div>
+
+        <button type="submit" class="btn-primary">
+          <span>ورود به حساب</span>
+        </button>
+
+        <p class="form-note" id="loginNote"></p>
+      </form>
+
+      <!-- ===== SIGNUP ===== -->
+      <form id="signupForm" class="panel" data-panel="signup" novalidate>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="firstName">نام</label>
+            <input type="text" id="firstName" name="FirstName" placeholder="نام" required>
+          </div>
+          <div class="field">
+            <label for="lastName">نام خانوادگی</label>
+            <input type="text" id="lastName" name="LastName" placeholder="نام خانوادگی" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="signupEmail">ایمیل</label>
+          <input type="email" id="signupEmail" name="Email" placeholder="name@example.com" required>
+        </div>
+
+        <div class="field">
+          <label for="initialBudget">مبلغ اولیه واریزی (تومان)</label>
+          <input type="number" id="initialBudget" name="Budget" placeholder="۰" min="0" required>
+        </div>
+
+        <div class="field">
+          <label>نوع حساب</label>
+          <div class="account-types" id="accountTypes">
+            <button type="button" class="type-card is-active" data-value="Deposit">
+              <span class="type-name">واریزی</span>
+              <span class="type-desc">برای تراکنش‌های روزمره</span>
+            </button>
+            <button type="button" class="type-card" data-value="Savings">
+              <span class="type-name">پس‌انداز</span>
+              <span class="type-desc">سود سالانه، نقدشوندگی محدود</span>
+            </button>
+            <button type="button" class="type-card" data-value="Current">
+              <span class="type-name">جاری</span>
+              <span class="type-desc">برای کسب‌وکار و چک</span>
+            </button>
+          </div>
+          <input type="hidden" id="accountType" name="accountType" value="Deposit">
+        </div>
+
+        <button type="submit" class="btn-primary">
+          <span>افتتاح حساب</span>
+        </button>
+
+        <p class="form-note" id="signupNote"></p>
+      </form>
+
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>شماره حساب و رمز عبور پس از افتتاح، فقط یک بار نمایش داده می‌شود.</span>
+  </footer>
+
+  <!-- ===== RESULT MODAL (after signup) ===== -->
+  <div class="modal-overlay" id="resultModal">
+    <div class="modal">
+      <p class="modal-eyebrow">حساب با موفقیت ساخته شد</p>
+      <h2>این اطلاعات را ذخیره کنید</h2>
+
+      <div class="credential-row">
+        <span class="credential-label">رمز عبور</span>
+        <span class="credential-value" id="resultPassword">—</span>
+      </div>
+      <div class="credential-row">
+        <span class="credential-label">شناسه حساب</span>
+        <span class="credential-value" id="resultAccountId">—</span>
+      </div>
+
+      <button type="button" class="btn-primary" id="modalClose">
+        <span>متوجه شدم</span>
+      </button>
+    </div>
+  </div>
+
+    <script src="~/script.js"></script>
+</body>
+</html>

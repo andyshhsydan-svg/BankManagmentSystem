@@ -1,0 +1,218 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>داشبورد | سپهر بانک</title>
+    <link rel="stylesheet" href="~/style.css">
+    <style>
+        .dashboard { max-width: 900px; margin: 0 auto; padding: 2rem; }
+        .user-card {
+            background: var(--ink-900);
+            border: 1px solid var(--ink-700);
+            border-radius: 16px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .user-name { font-size: 1.3rem; font-weight: 700; }
+        .user-email { font-size: 0.85rem; color: var(--ledger); margin-top: 0.3rem; }
+        .logout-btn {
+            background: transparent;
+            border: 1px solid var(--ink-700);
+            color: var(--paper-dim);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+        }
+        .logout-btn:hover { border-color: var(--error); color: var(--error); }
+        .accounts-section { margin-bottom: 2rem; }
+        .section-title {
+            font-size: 0.75rem;
+            font-family: var(--font-mono);
+            color: var(--vault-bright);
+            letter-spacing: 0.08em;
+            margin-bottom: 1rem;
+            padding-right: 1.2rem;
+            position: relative;
+        }
+        .section-title::before {
+            content: "";
+            position: absolute;
+            right: 0; top: 50%;
+            transform: translateY(-50%);
+            width: 0.7rem; height: 1px;
+            background: var(--vault-bright);
+        }
+        .account-card {
+            background: var(--ink-900);
+            border: 1px solid var(--ink-700);
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: border-color 0.15s;
+        }
+        .account-card:hover { border-color: var(--vault); }
+        .account-card.selected { border-color: var(--signal); background: var(--signal-soft); }
+        .account-type { font-size: 0.85rem; color: var(--ledger); }
+        .account-balance { font-family: var(--font-mono); font-size: 1.1rem; color: var(--vault-bright); }
+        .account-id { font-family: var(--font-mono); font-size: 0.7rem; color: var(--ledger); margin-top: 0.2rem; }
+        .ops-section {
+            background: var(--ink-900);
+            border: 1px solid var(--ink-700);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        .ops-tabs { display: flex; border-bottom: 1px solid var(--ink-700); }
+        .ops-tab {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--ledger);
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 1rem 0.5rem;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.15s;
+        }
+        .ops-tab:hover { color: var(--paper-dim); }
+        .ops-tab.is-active { color: var(--paper); }
+        .ops-tab.is-active::after {
+            content: "";
+            position: absolute;
+            bottom: -1px; left: 50%;
+            transform: translateX(-50%);
+            width: 40%; height: 2px;
+            background: var(--signal);
+        }
+        .ops-panel { display: none; padding: 1.5rem; flex-direction: column; gap: 1rem; }
+        .ops-panel.is-active { display: flex; }
+        .history-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .history-table th {
+            text-align: right;
+            color: var(--ledger);
+            font-weight: 500;
+            padding: 0.5rem 0.75rem;
+            border-bottom: 1px solid var(--ink-700);
+        }
+        .history-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--ink-800);
+            color: var(--paper-dim);
+        }
+        .badge-deposit { color: var(--vault-bright); }
+        .badge-withdrawal { color: var(--error); }
+        .badge-transfer { color: var(--signal); }
+        .selected-account-note {
+            font-size: 0.8rem;
+            color: var(--ledger);
+            text-align: center;
+            padding: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="ledger-line"></div>
+
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-mark">＋</span>
+            <span class="brand-name">سپهر بانک</span>
+        </div>
+        <div class="topbar-meta">داشبورد مشتری</div>
+    </header>
+
+    <div class="dashboard">
+
+        <!-- کارت کاربر -->
+        <div class="user-card">
+            <div>
+                <div class="user-name" id="userName">در حال بارگذاری...</div>
+                <div class="user-email" id="userEmail"></div>
+            </div>
+            <button class="logout-btn" id="logoutBtn">خروج از حساب</button>
+        </div>
+
+        <!-- لیست حساب‌ها -->
+        <div class="accounts-section">
+            <p class="section-title">حساب‌های شما</p>
+            <div id="accountsList">
+                <p style="color: var(--ledger); font-size: 0.9rem;">در حال بارگذاری حساب‌ها...</p>
+            </div>
+        </div>
+
+        <!-- عملیات -->
+        <div class="ops-section" id="opsSection" style="display:none">
+            <p style="padding: 0.75rem 1.5rem 0; font-size: 0.8rem; color: var(--ledger);">
+                حساب انتخاب‌شده: <span id="selectedAccountLabel" style="color: var(--signal); font-family: var(--font-mono);"></span>
+            </p>
+
+            <div class="ops-tabs">
+                <button class="ops-tab is-active" data-ops="deposit">واریز</button>
+                <button class="ops-tab" data-ops="withdraw">برداشت</button>
+                <button class="ops-tab" data-ops="transfer">انتقال</button>
+                <button class="ops-tab" data-ops="history">تاریخچه</button>
+            </div>
+
+            <!-- واریز -->
+            <div class="ops-panel is-active" data-ops-panel="deposit">
+                <div class="field">
+                    <label>مبلغ واریز (تومان)</label>
+                    <input type="number" id="depositAmount" placeholder="مثلاً 50000" min="1">
+                </div>
+                <button class="btn-primary" id="depositBtn"><span>واریز</span></button>
+                <p class="form-note" id="depositNote"></p>
+            </div>
+
+            <!-- برداشت -->
+            <div class="ops-panel" data-ops-panel="withdraw">
+                <div class="field">
+                    <label>مبلغ برداشت (تومان)</label>
+                    <input type="number" id="withdrawAmount" placeholder="مثلاً 20000" min="1">
+                </div>
+                <button class="btn-primary" id="withdrawBtn"><span>برداشت</span></button>
+                <p class="form-note" id="withdrawNote"></p>
+            </div>
+
+            <!-- انتقال -->
+            <div class="ops-panel" data-ops-panel="transfer">
+                <div class="field">
+                    <label>شناسه حساب مقصد</label>
+                    <input type="text" id="destAccountId" placeholder="GUID حساب مقصد" style="direction:ltr">
+                </div>
+                <div class="field">
+                    <label>مبلغ انتقال (تومان)</label>
+                    <input type="number" id="transferAmount" placeholder="مثلاً 10000" min="1">
+                </div>
+                <button class="btn-primary" id="transferBtn"><span>انتقال وجه</span></button>
+                <p class="form-note" id="transferNote"></p>
+            </div>
+
+            <!-- تاریخچه -->
+            <div class="ops-panel" data-ops-panel="history">
+                <button class="btn-primary" id="historyBtn"><span>نمایش تاریخچه</span></button>
+                <div id="historyContainer"></div>
+            </div>
+        </div>
+
+        <p class="selected-account-note" id="selectNote">برای انجام عملیات، یک حساب را انتخاب کنید.</p>
+
+    </div>
+
+    <script src="~/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,419 @@
+/* ============================================
+   سپهر بانک — برگه ورود و افتتاح حساب
+   پالت: کاغذ تیره + جوهر سبز بانکی + خط طلایی ظریف
+   ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --ink-950: #0E1512;
+  --ink-900: #14201B;
+  --ink-800: #1B2B23;
+  --ink-700: #25382E;
+  --paper: #F6F4EC;
+  --paper-dim: #DCD8C6;
+  --ledger: #8A8268;
+  --signal: #C9A24B;
+  --signal-soft: rgba(201, 162, 75, 0.16);
+  --vault: #3F7A5C;
+  --vault-bright: #58B98A;
+  --error: #C76452;
+
+  --font-display: 'Vazirmatn', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html { font-size: 16px; }
+
+body {
+  font-family: var(--font-display);
+  background: var(--ink-950);
+  color: var(--paper);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* خط دفتر کل بالای صفحه — یادآور لبه‌ی طلایی دفترهای حسابداری قدیمی */
+.ledger-line {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--signal) 20%, var(--signal) 80%, transparent);
+  z-index: 50;
+}
+
+/* ===== Topbar ===== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.75rem clamp(1.5rem, 5vw, 4rem) 1rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.brand-mark {
+  width: 34px; height: 34px;
+  border: 1.5px solid var(--signal);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--signal);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.brand-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.topbar-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ledger);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ===== Stage / Layout ===== */
+.stage {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 5rem) clamp(1.5rem, 5vw, 4rem) 4rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: start;
+}
+
+@media (max-width: 880px) {
+  .stage { grid-template-columns: 1fr; }
+}
+
+/* ===== Intro ===== */
+.intro {
+  position: sticky;
+  top: 6rem;
+  padding-top: 1rem;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--vault-bright);
+  letter-spacing: 0.08em;
+  margin-bottom: 1.25rem;
+  position: relative;
+  padding-right: 1.4rem;
+}
+.eyebrow::before {
+  content: "";
+  position: absolute;
+  right: 0; top: 50%;
+  transform: translateY(-50%);
+  width: 0.8rem; height: 1px;
+  background: var(--vault-bright);
+}
+
+.intro h1 {
+  font-size: clamp(2.1rem, 4vw, 3rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin-bottom: 1.25rem;
+}
+
+.lede {
+  font-size: 1.02rem;
+  line-height: 1.85;
+  color: var(--paper-dim);
+  max-width: 30rem;
+}
+
+/* ===== Panel wrap / Tabs ===== */
+.panel-wrap {
+  background: var(--ink-900);
+  border: 1px solid var(--ink-700);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--ink-700);
+}
+
+.tab {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--ledger);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 1.15rem 1rem;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.2s ease;
+}
+
+.tab:hover { color: var(--paper-dim); }
+
+.tab.is-active { color: var(--paper); }
+
+.tab.is-active::after {
+  content: "";
+  position: absolute;
+  bottom: -1px; left: 50%;
+  transform: translateX(-50%);
+  width: 40%; height: 2px;
+  background: var(--signal);
+}
+
+/* ===== Forms ===== */
+.panel {
+  display: none;
+  flex-direction: column;
+  gap: 1.15rem;
+  padding: 2rem clamp(1.5rem, 4vw, 2.5rem) 2.25rem;
+}
+
+.panel.is-active { display: flex; }
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 420px) {
+  .field-row { grid-template-columns: 1fr; }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.field label {
+  font-size: 0.82rem;
+  color: var(--paper-dim);
+  font-weight: 500;
+}
+
+.field input {
+  background: var(--ink-800);
+  border: 1px solid var(--ink-700);
+  border-radius: 9px;
+  padding: 0.85rem 1rem;
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.field input::placeholder { color: #5A6960; }
+
+.field input:focus {
+  outline: none;
+  border-color: var(--vault-bright);
+  background: var(--ink-700);
+}
+
+.field input:focus-visible {
+  outline: 2px solid var(--vault-bright);
+  outline-offset: 1px;
+}
+
+.field input[type="number"] {
+  font-family: var(--font-mono);
+  direction: ltr;
+  text-align: right;
+}
+
+.field input.has-error {
+  border-color: var(--error);
+}
+
+/* ===== Account type picker ===== */
+.account-types {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+}
+
+@media (max-width: 420px) {
+  .account-types { grid-template-columns: 1fr; }
+}
+
+.type-card {
+  background: var(--ink-800);
+  border: 1px solid var(--ink-700);
+  border-radius: 10px;
+  padding: 0.85rem 0.7rem;
+  cursor: pointer;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.type-card:hover { border-color: var(--ledger); }
+
+.type-card.is-active {
+  border-color: var(--signal);
+  background: var(--signal-soft);
+}
+
+.type-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--paper);
+}
+
+.type-desc {
+  font-size: 0.7rem;
+  color: var(--ledger);
+  line-height: 1.4;
+}
+
+.type-card.is-active .type-desc { color: var(--paper-dim); }
+
+/* ===== Button ===== */
+.btn-primary {
+  margin-top: 0.4rem;
+  background: var(--vault);
+  border: none;
+  border-radius: 9px;
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  padding: 0.95rem 1.5rem;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.btn-primary:hover { background: var(--vault-bright); }
+.btn-primary:active { transform: scale(0.99); }
+
+.btn-primary:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ===== Form note (error / success inline) ===== */
+.form-note {
+  font-size: 0.83rem;
+  min-height: 1.2em;
+  text-align: center;
+}
+
+.form-note.is-error { color: var(--error); }
+.form-note.is-success { color: var(--vault-bright); }
+
+/* ===== Footer ===== */
+.footer {
+  text-align: center;
+  padding: 1.5rem 1rem 2.5rem;
+  font-size: 0.78rem;
+  color: var(--ledger);
+}
+
+/* ===== Modal ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 12, 10, 0.78);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 1.5rem;
+}
+
+.modal-overlay.is-active {
+  display: flex;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal {
+  background: var(--ink-900);
+  border: 1px solid var(--signal);
+  border-radius: 16px;
+  padding: 2.25rem 2rem;
+  max-width: 26rem;
+  width: 100%;
+  text-align: center;
+}
+
+.modal-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--vault-bright);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.5rem;
+}
+
+.modal h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+}
+
+.credential-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--ink-800);
+  border: 1px solid var(--ink-700);
+  border-radius: 9px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.7rem;
+}
+
+.credential-label {
+  font-size: 0.8rem;
+  color: var(--paper-dim);
+}
+
+.credential-value {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--signal);
+  direction: ltr;
+}
+
+.modal .btn-primary {
+  width: 100%;
+  margin-top: 1rem;
+}
